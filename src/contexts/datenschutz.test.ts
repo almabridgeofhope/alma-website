@@ -79,8 +79,8 @@ describe("Datenschutzerklärung", () => {
   });
 
   it("nennt als Beschwerdestelle nicht die eigene Vereinsanschrift", () => {
-    expect(translations.de["privacy.complaint.address"]).not.toContain("Ferchensee");
-    expect(translations.en["privacy.complaint.address"]).not.toContain("Ferchensee");
+    expect(translations.de["privacy.complaint.address"]).not.toContain("Kazmairstraße");
+    expect(translations.en["privacy.complaint.address"]).not.toContain("Kazmairstraße");
   });
 
   it("nennt jeden externen Host, den Code oder HTML ansprechen", () => {

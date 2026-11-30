@@ -78,8 +78,8 @@ const Contact = () => {
                       </h3>
                       <p className="text-muted-foreground">
                         Alma Bridge of Hope e.V.<br />
-                        Ferchensee 8<br />
-                        83562 Rechtmehring<br />
+                        Kazmairstraße 59<br />
+                        80339 München<br />
                         Deutschland
                       </p>
                     </div>
