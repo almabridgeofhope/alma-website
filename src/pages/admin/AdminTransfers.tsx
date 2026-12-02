@@ -41,6 +41,12 @@ const AdminTransfers = () => {
     .filter((plan) => plan.status === "geplant" && plan.gesendet_referenz)
     .sort((a, b) => (b.gesendet_am ?? "").localeCompare(a.gesendet_am ?? ""));
 
+  // Alle noch nicht gebuchten Plaene, auch die schon gesendeten.
+  const plannedTotal = useMemo(() => {
+    const open = (plans.data ?? []).filter((plan) => plan.status === "geplant");
+    return { eur: open.reduce((sum, plan) => sum + (plan.eur_wirksam ?? 0), 0), count: open.length };
+  }, [plans.data]);
+
   const unassigned = (transfers.data ?? []).filter((transfer) => transfer.assignmentCount === 0).length;
 
   return (
@@ -59,7 +65,11 @@ const AdminTransfers = () => {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <StatTile label="Open need" value={formatEur(openNeed.eur)} hint="at the current rate" />
+        <StatTile
+          label="Planned transfers"
+          value={formatEur(plannedTotal.eur)}
+          hint={`${plannedTotal.count} not yet booked`}
+        />
         <StatTile label="Open items" value={String(openNeed.count)} hint="with a remaining quantity" />
         <StatTile
           label="Unassigned"
