@@ -97,6 +97,7 @@ Gilt für jedes Repo. Ein nächtlicher Abgleich schreibt diesen Abschnitt wörtl
 - **Prod nur über die Prod-Zugriffe der `CLAUDE.md`.** Personio standardmäßig mit `PERSONIO_CLIENT_ID_DEV` / `PERSONIO_CLIENT_SECRET_DEV`, die Variablen ohne `_DEV` zeigen auf Produktion. Zugriff auf eine Produktivumgebung nur in Werkzeugen aus dem Abschnitt „Prod-Zugriffe“ der `CLAUDE.md`, dort mit Trockenlauf als Standard. Geschrieben wird erst mit ausdrücklichem Schalter nach Freigabe.
 - **Secrets nur aus `.env` oder dem Secret-Store**, nie im Code, in Logs, Tests oder Commits.
 - **Neue Aufrufe kostenpflichtiger APIs** (Sprachmodelle, bezahlte Dienste) nur mit Freigabe.
+- **Prod-Deploys nur nach grüner CI.** Ein Deploy nach Produktion läuft erst, wenn die CI für den zu deployenden Stand grün ist.
 
 ### Tests und Doku
 
