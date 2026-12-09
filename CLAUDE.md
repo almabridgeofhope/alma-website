@@ -94,9 +94,10 @@ Gilt für jedes Repo. Ein nächtlicher Abgleich schreibt diesen Abschnitt wörtl
 - **Versand nur über die Versandwege der `CLAUDE.md`.** Code versendet E-Mails nur über die Wege, die im Abschnitt „Versandwege“ der `CLAUDE.md` des Repos stehen (Datei, Absender, Empfängerkreis). Ein neuer Versandweg oder ein neuer Empfängerkreis braucht eine Freigabe. Was im eigenen Namen an Dritte schreibt, legt einen Entwurf an, außer der Eintrag unter „Versandwege“ erlaubt ausdrücklich den direkten Versand (mit seinem Schalter).
 - **Testmails nur an freigegebene eigene Adressen:** `clara@thuemecke.net`, `clara@almabridgeofhope.org`, `clara.thue@gmail.com`, `c.thuemecke.extern@intega-solutions.com`. Den Empfänger aus der Konfiguration lesen, nicht fest eintragen. Nie an Dritte, auch nicht „nur kurz“.
 - **Produktionsdaten nur mit Freigabe schreiben.** Lesen ist erlaubt.
-- **Prod nur über die Prod-Zugriffe der `CLAUDE.md`.** Personio standardmäßig mit `PERSONIO_CLIENT_ID_DEV` / `PERSONIO_CLIENT_SECRET_DEV`, die Variablen ohne `_DEV` zeigen auf Produktion. Zugriff auf eine Produktivumgebung nur in Werkzeugen aus dem Abschnitt „Prod-Zugriffe“ der `CLAUDE.md`, dort mit Trockenlauf als Standard. Geschrieben wird erst mit ausdrücklichem Schalter nach Freigabe.
+- **Prod nur über die Prod-Zugriffe der `CLAUDE.md`.** Personio standardmäßig mit `PERSONIO_CLIENT_ID_DEV` / `PERSONIO_CLIENT_SECRET_DEV`, die Variablen ohne `_DEV` zeigen auf Produktion. **Lesen gegen Prod ist erlaubt** (nur GET und Anmeldung, AWS lesend), auch in eigenen Skripten und ohne Rückfrage, solange der Lauf nachweislich nichts schreibt (Trockenlauf, kein POST). Schreibender Zugriff auf eine Produktivumgebung nur in Werkzeugen aus dem Abschnitt „Prod-Zugriffe“ der `CLAUDE.md`, dort mit Trockenlauf als Standard. Geschrieben wird erst mit ausdrücklichem Schalter nach Freigabe.
 - **Secrets nur aus `.env` oder dem Secret-Store**, nie im Code, in Logs, Tests oder Commits.
 - **Neue Aufrufe kostenpflichtiger APIs** (Sprachmodelle, bezahlte Dienste) nur mit Freigabe.
+- **Prod-Deploys nur nach grüner CI.** Ein Deploy nach Produktion läuft erst, wenn die CI für den zu deployenden Stand grün ist.
 
 ### Tests und Doku
 
