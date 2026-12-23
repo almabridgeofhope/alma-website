@@ -1,4 +1,5 @@
 import { Card } from "@/components/ui/card";
+import BescheinigungHinweis from "@/components/BescheinigungHinweis";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 import PreloadImage from "@/components/PreloadImage";
@@ -122,6 +123,7 @@ const Contact = () => {
                         <span className="block font-mono">IBAN: BE37 9030 0023 0728</span>
                         <span className="block font-mono">BIC: TRWIBEB1XXX</span>
                       </p>
+                      <BescheinigungHinweis />
                     </div>
                   </div>
                 </Card>
