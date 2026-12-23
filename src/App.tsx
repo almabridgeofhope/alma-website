@@ -35,6 +35,7 @@ const AdminTransferDetail = React.lazy(() => import("./pages/admin/AdminTransfer
 const AdminPlannedTransferDetail = React.lazy(() => import("./pages/admin/AdminPlannedTransferDetail"));
 const AdminItems = React.lazy(() => import("./pages/admin/AdminItems"));
 const AdminFinance = React.lazy(() => import("./pages/admin/AdminFinance"));
+const AdminBookings = React.lazy(() => import("./pages/admin/AdminBookings"));
 const RequireAuth = React.lazy(() => import("./admin/RequireAuth"));
 
 const queryClient = new QueryClient();
@@ -256,6 +257,7 @@ const AppContent = () => {
           <Route path="transfers/:transferId" element={<AdminTransferDetail />} />
           <Route path="planned-transfers/:planId" element={<AdminPlannedTransferDetail />} />
           <Route path="positionen" element={<AdminItems />} />
+          <Route path="buchungen" element={<AdminBookings />} />
           <Route path="finanzen" element={<AdminFinance />} />
         </Route>
         {/* Redirect all /dev/* routes to their non-dev equivalents */}
