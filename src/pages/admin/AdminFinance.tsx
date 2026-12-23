@@ -11,6 +11,7 @@ import CashflowLegend from "@/admin/CashflowLegend";
 import CashflowTable from "@/admin/CashflowTable";
 import EditableAmount from "@/admin/EditableAmount";
 import StatTile from "@/admin/StatTile";
+import UnsortedExpensesCard from "@/admin/UnsortedExpensesCard";
 import { useNoIndex } from "@/admin/useNoIndex";
 import { formatDate, formatEur } from "@/admin/format";
 import {
@@ -326,6 +327,8 @@ const AdminFinance = () => {
           tone="warning"
         />
       </div>
+
+      <UnsortedExpensesCard />
 
       {offeneDifferenzen.length > 0 && (
         <Card className="border-secondary">
