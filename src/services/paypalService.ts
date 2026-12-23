@@ -3,9 +3,7 @@
 
 import { supabaseFunctionUrl } from "@/lib/supabase";
 
-// Parallelbetrieb: Die Supabase-Funktion prüft bei jedem echten Plan, ob sie ihn genauso
-// angelegt hätte wie das Apps Script. Ergebnis in zahlungsbackend_vergleich (alma-data-platform).
-const VERGLEICH_URL = supabaseFunctionUrl("paypal-subscription");
+const BACKEND_URL = supabaseFunctionUrl("paypal-subscription");
 
 export interface CreateSubscriptionPlanRequest {
   amount: number; // in EUR
@@ -59,11 +57,11 @@ class PayPalService {
 
   constructor() {
     // Get backend URL and stage from environment variables
-    this.backendUrl = import.meta.env.VITE_PAYPAL_BACKEND_URL || '';
+    this.backendUrl = BACKEND_URL;
     this.stage = import.meta.env.VITE_STAGE || 'local'; // Default to local/sandbox
     
     if (!this.backendUrl) {
-      console.warn('VITE_PAYPAL_BACKEND_URL not configured. PayPal subscriptions will not work.');
+      console.warn('VITE_SUPABASE_URL not configured. PayPal subscriptions will not work.');
     }
     
     console.log(`PayPal Service initialized with stage: ${this.stage}`);
@@ -71,14 +69,14 @@ class PayPalService {
 
   /**
    * Create a PayPal subscription plan for a specific amount
-   * This calls the Google Apps Script backend which creates the plan via PayPal API
+   * This calls the paypal-subscription function which creates the plan via PayPal API
    */
   async createSubscriptionPlan(request: CreateSubscriptionPlanRequest): Promise<CreateSubscriptionPlanResponse> {
     if (!this.backendUrl) {
       return {
         ok: false,
         error: 'PayPal backend URL not configured',
-        message: 'PayPal backend URL not configured. Set VITE_PAYPAL_BACKEND_URL in your environment variables.'
+        message: 'PayPal backend URL not configured. Set VITE_SUPABASE_URL in your environment variables.'
       };
     }
 
@@ -98,18 +96,12 @@ class PayPalService {
         stage: this.stage, // Pass stage (local=sandbox, prod=live)
       };
 
-      // Google Apps Script web apps have CORS limitations
-      // Use form-encoded data to bypass CORS preflight
-      const formData = new URLSearchParams();
-      formData.append('data', JSON.stringify(requestPayload));
-
+      // text/plain spart den CORS-Preflight; die Funktion liest den Body als JSON.
       const response = await fetch(this.backendUrl, {
         method: 'POST',
         mode: 'cors',
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
-        },
-        body: formData.toString(),
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify(requestPayload),
       });
 
       if (!response.ok) {
@@ -121,7 +113,6 @@ class PayPalService {
 
       if (result.ok && result.plan_id) {
         console.log('PayPal subscription plan created successfully:', result.plan_id);
-        this.vergleichMelden(requestPayload, result.plan_id);
         return result;
       } else {
         throw new Error(result.message || result.error || 'Failed to create subscription plan');
@@ -137,34 +128,15 @@ class PayPalService {
   }
 
   /**
-   * Meldet den Plan zum Vergleich an Supabase. Darf die Spende weder aufhalten noch
-   * scheitern lassen: kein await, Fehler werden verschluckt; text/plain vermeidet den
-   * CORS-Preflight.
-   */
-  private vergleichMelden(request: unknown, planId: string) {
-    if (!VERGLEICH_URL) return;
-    try {
-      fetch(VERGLEICH_URL, {
-        method: 'POST',
-        keepalive: true,
-        headers: { 'Content-Type': 'text/plain' },
-        body: JSON.stringify({ action: 'vergleich', request, plan_id: planId }),
-      }).catch(() => {});
-    } catch {
-      // Vergleich ist optional
-    }
-  }
-
-  /**
    * Get PayPal plan details
-   * This calls the Google Apps Script backend which retrieves the plan via PayPal API
+   * This calls the paypal-subscription function which retrieves the plan via PayPal API
    */
   async getPlanDetails(planId: string): Promise<{ ok: boolean; plan?: any; error?: string; message?: string }> {
     if (!this.backendUrl) {
       return {
         ok: false,
         error: 'PayPal backend URL not configured',
-        message: 'PayPal backend URL not configured. Set VITE_PAYPAL_BACKEND_URL in your environment variables.'
+        message: 'PayPal backend URL not configured. Set VITE_SUPABASE_URL in your environment variables.'
       };
     }
 
@@ -206,14 +178,14 @@ class PayPalService {
 
   /**
    * Get PayPal subscription details
-   * This calls the Google Apps Script backend which retrieves the subscription via PayPal API
+   * This calls the paypal-subscription function which retrieves the subscription via PayPal API
    */
   async getSubscriptionDetails(subscriptionId: string): Promise<{ ok: boolean; subscription?: PayPalSubscriptionDetails; error?: string; message?: string }> {
     if (!this.backendUrl) {
       return {
         ok: false,
         error: 'PayPal backend URL not configured',
-        message: 'PayPal backend URL not configured. Set VITE_PAYPAL_BACKEND_URL in your environment variables.'
+        message: 'PayPal backend URL not configured. Set VITE_SUPABASE_URL in your environment variables.'
       };
     }
 
@@ -262,7 +234,7 @@ class PayPalService {
       return {
         ok: false,
         error: 'PayPal backend URL not configured',
-        message: 'PayPal backend URL not configured. Set VITE_PAYPAL_BACKEND_URL in your environment variables.'
+        message: 'PayPal backend URL not configured. Set VITE_SUPABASE_URL in your environment variables.'
       };
     }
 

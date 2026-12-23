@@ -16,11 +16,10 @@
   eine Änderung hier eine neue Spalte oder View, kommt sie dort als Migration.
 - **`/admin` schreibt direkt in die Produktions-DB** (supabase-js, `src/admin/*Queries.ts`). Lokal
   gegen Prod klicken heißt in Produktion schreiben.
-- **Zahlungen laufen noch über die Apps Scripts** (`apps-script-*-backend.js`). Die Dateien werden von
-  Hand nach script.google.com kopiert, nicht deployt. Seit 28.10.2026 meldet die Seite jede Sitzung
-  bzw. jeden Plan zusätzlich an die Nachfolger in alma-data-platform (Parallelbetrieb).
-- Die Deploy-Schritte, die Secrets an die Apps Scripts schicken, laufen mit `continue-on-error` und
-  scheitern still.
+- **Zahlungen laufen über die Edge Functions** `stripe-checkout` und `paypal-subscription`
+  (alma-data-platform). Die Anfrage ist JSON als `text/plain`. Die Dateien
+  `apps-script-*-backend.js` ruft die Seite nicht mehr auf; sie bleiben bis zum Abschalten der
+  Apps Scripts als Rückweg liegen.
 - `mailings/` enthält HTML-Vorlagen für Rundmails. Kein Code verschickt sie.
 
 ## Regeln für Code
@@ -31,7 +30,7 @@
   zweiter Leser.
 - **`import.meta.env.VITE_*` nur statisch lesen**, nie über einen berechneten Schlüssel.
 - **In die Build-Env von `deploy.yml` nur öffentliche Werte.** Jedes `VITE_*` im Build steht im
-  Bundle; Secret Keys und Setup-Tokens gehören nur in die Sync-Schritte zu den Apps Scripts.
+  Bundle; Secret Keys liegen nur als Function-Secrets in Supabase.
 - `VITE_STAGE` ist im Deploy fest `prod` und wird nicht als Secret angelegt; ohne den Wert läuft
   PayPal gegen die Sandbox.
 - **Kontaktformular:** `to_email` nie in den Payload, der Empfänger gehört ins EmailJS-Template. `VITE_EMAILJS_*` und
@@ -44,8 +43,6 @@
   `supabase/functions/form-submit/index.ts`, z. B. Geschenknachricht höchstens 300 Zeichen),
   Verwendungszweck `ALMA-{intentId}` bei Überweisung, Antwortformen der Zahlungs-Backends, Felder der
   RPC `website_projektpositionen` und der Admin-Views.
-- Die Vergleichsmeldung an alma-data-platform (`stripeService.ts`, `paypalService.ts`) hält Spende
-  und Checkout nie auf: ohne `await`, Fehler werden verschluckt, `text/plain` gegen den CORS-Preflight. Bewusste Ausnahme.
 - Laufende Kosten (Projekt „Other“, Menge 500) zählen nie als offener Bedarf
   (`src/pages/admin/AdminTransfers.tsx`).
 - Node-Version nur in `.nvmrc`. Der ESLint-Deckel `--max-warnings` in `ci.yml` darf nur sinken.
@@ -68,7 +65,7 @@ raus.
 | `/admin` (`src/admin/*Queries.ts`) | Prod-DB: `transactions`, `payment_log`, `plan_*`, `plan_ausgaben`, `allowance_positionen` | fehlt, es gibt keine Dev-DB |
 | `/admin` (`src/lib/googleDrive.ts`) | Dateinamen in Google Drive | fehlt |
 | Formulare der Seite (Spende, Mitgliedschaft, Newsletter, Kontakt) | `form-submit`, Stripe, PayPal, EmailJS | fehlt, auch lokal echt |
-| `deploy.yml` (jeder Push auf `main`) | GitHub Pages, Secrets in die Apps Scripts (`action: setup`) | – |
+| `deploy.yml` (jeder Push auf `main`) | GitHub Pages | – |
 | `scripts/sync-secrets.sh` | GitHub-Secrets aus `.env.local` | fehlt |
 
 ## Tests
