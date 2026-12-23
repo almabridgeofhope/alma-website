@@ -3,9 +3,7 @@
 
 import { supabaseFunctionUrl } from "@/lib/supabase";
 
-// Parallelbetrieb: Die Supabase-Funktion prüft bei jeder echten Sitzung, ob sie sie genauso
-// angelegt hätte wie das Apps Script. Ergebnis in zahlungsbackend_vergleich (alma-data-platform).
-const VERGLEICH_URL = supabaseFunctionUrl("stripe-checkout");
+const BACKEND_URL = supabaseFunctionUrl("stripe-checkout");
 
 export interface CreateCheckoutSessionRequest {
   amount: number; // in EUR
@@ -52,7 +50,7 @@ class StripeService {
 
   constructor() {
     // Check if backend URL and stage are configured
-    this.backendUrl = import.meta.env.VITE_STRIPE_BACKEND_URL || null;
+    this.backendUrl = BACKEND_URL || null;
     this.stage = import.meta.env.VITE_STAGE || 'local'; // Default to local/test
     
     console.log(`Stripe Service initialized with stage: ${this.stage}`);
@@ -69,7 +67,7 @@ class StripeService {
    */
   async createCheckoutSession(request: CreateCheckoutSessionRequest): Promise<CreateCheckoutSessionResponse> {
     if (!this.backendUrl) {
-      throw new Error('Stripe backend URL not configured. Please set VITE_STRIPE_BACKEND_URL environment variable.');
+      throw new Error('Stripe backend URL not configured. Please set VITE_SUPABASE_URL environment variable.');
     }
 
     try {
@@ -79,9 +77,6 @@ class StripeService {
       const successUrl = request.successUrl || `${baseUrl}/donation/success?session_id={CHECKOUT_SESSION_ID}`;
       const cancelUrl = request.cancelUrl || `${baseUrl}/donation?stripe=cancelled`;
 
-      // Google Apps Script web apps have CORS limitations
-      // Use form-encoded data to bypass CORS preflight
-      // This works better with Google Apps Script web apps
       const requestPayload = {
         amount: Math.round(request.amount * 100), // Convert to cents
         currency: request.currency || 'eur',
@@ -102,18 +97,12 @@ class StripeService {
       
       console.log('📦 Request payload:', requestPayload);
       
-      const formData = new URLSearchParams();
-      formData.append('data', JSON.stringify(requestPayload));
-
-      // Google Apps Script Web Apps only have /exec endpoint
-      // Don't append /create-checkout-session to the URL
+      // text/plain spart den CORS-Preflight; die Funktion liest den Body als JSON.
       const response = await fetch(this.backendUrl, {
         method: 'POST',
         mode: 'cors',
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
-        },
-        body: formData.toString(),
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify(requestPayload),
       });
 
       const responseText = await response.text();
@@ -152,8 +141,6 @@ class StripeService {
       }
 
       const sessionId = data.sessionId || data.id;
-      this.vergleichMelden(requestPayload, sessionId);
-
       return {
         sessionId,
         url: data.url,
@@ -165,31 +152,12 @@ class StripeService {
   }
 
   /**
-   * Meldet die Sitzung zum Vergleich an Supabase. Darf den Checkout weder aufhalten noch
-   * scheitern lassen: kein await, Fehler werden verschluckt. text/plain vermeidet den
-   * CORS-Preflight, keepalive überlebt die Weiterleitung zu Stripe.
-   */
-  private vergleichMelden(request: unknown, sessionId: string) {
-    if (!VERGLEICH_URL || !sessionId) return;
-    try {
-      fetch(VERGLEICH_URL, {
-        method: 'POST',
-        keepalive: true,
-        headers: { 'Content-Type': 'text/plain' },
-        body: JSON.stringify({ action: 'vergleich', request, session_id: sessionId }),
-      }).catch(() => {});
-    } catch {
-      // Vergleich ist optional
-    }
-  }
-
-  /**
    * Retrieve Stripe Session Details
    * Used after successful payment to get transaction details
    */
   async getSessionDetails(sessionId: string): Promise<StripeSessionDetails> {
     if (!this.backendUrl) {
-      throw new Error('Stripe backend URL not configured. Please set VITE_STRIPE_BACKEND_URL environment variable.');
+      throw new Error('Stripe backend URL not configured. Please set VITE_SUPABASE_URL environment variable.');
     }
 
     try {

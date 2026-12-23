@@ -6,9 +6,7 @@ name: Deploy React App to GitHub Pages
 # Frontend Secrets (used in build):
 # VITE_PAYPAL_LIVE_CLIENT_ID     - PayPal LIVE Client ID (for production)
 # VITE_PAYPAL_SANDBOX_CLIENT_ID  - PayPal Sandbox Client ID (for local/testing)
-# VITE_PAYPAL_BACKEND_URL        - PayPal Apps Script URL
 # VITE_STRIPE_PUBLISHABLE_KEY    - Stripe LIVE Publishable Key (pk_live_...)
-# VITE_STRIPE_BACKEND_URL        - Stripe Apps Script URL
 # VITE_SUPABASE_URL              - Supabase project URL (Projektseite + interner Bereich /admin)
 # VITE_SUPABASE_PUBLISHABLE_KEY  - Supabase publishable key (oeffentlich, RLS schuetzt die Daten)
 # VITE_GOOGLE_CLIENT_ID          - OAuth-Client des Google-Cloud-Projekts (Belege in Drive)
@@ -23,16 +21,6 @@ name: Deploy React App to GitHub Pages
 # VITE_RECAPTCHA_SITE_KEY         - Google reCAPTCHA v2 Site-Key (Kontaktformular, oeffentlich; Secret ODER Variable).
 #                                  Der Secret Key steht NUR im EmailJS-Template, nie hier.
 #                                  Ohne diese vier bricht der Build ab (vite.config.ts).
-#
-# Backend Secrets (synced to Apps Script automatically):
-# VITE_STRIPE_TEST_SECRET_KEY    - Stripe Test Secret Key (sk_test_...)
-# VITE_STRIPE_LIVE_SECRET_KEY    - Stripe Live Secret Key (sk_live_...)
-# VITE_PAYPAL_SANDBOX_CLIENT_ID  - PayPal Sandbox Client ID
-# VITE_PAYPAL_SANDBOX_CLIENT_SECRET - PayPal Sandbox Client Secret
-# VITE_PAYPAL_LIVE_CLIENT_ID     - PayPal Live Client ID
-# VITE_PAYPAL_LIVE_CLIENT_SECRET - PayPal Live Client Secret
-# VITE_STRIPE_SETUP_TOKEN        - Token for Stripe setup endpoint (generate random string)
-# VITE_PAYPAL_SETUP_TOKEN        - Token for PayPal setup endpoint (generate random string)
 #
 # OPTIONAL SECRETS:
 # VITE_SEPA_IBAN                 - Bank IBAN for SEPA donations
@@ -108,25 +96,16 @@ jobs:
           echo "✅ VITE_PAYPAL_SANDBOX_CLIENT_ID is set (length: $LENGTH)"
           echo "   Preview: ${PREVIEW}..."
         fi
-        if [ -z "$PAYPAL_BACKEND_URL" ]; then
-          echo "❌ VITE_PAYPAL_BACKEND_URL is NOT SET or EMPTY"
-          exit 1
-        else
-          echo "✅ VITE_PAYPAL_BACKEND_URL is set"
-        fi
       env:
         PAYPAL_LIVE_CLIENT_ID: ${{ secrets.VITE_PAYPAL_LIVE_CLIENT_ID }}
         PAYPAL_SANDBOX_CLIENT_ID: ${{ secrets.VITE_PAYPAL_SANDBOX_CLIENT_ID }}
-        PAYPAL_BACKEND_URL: ${{ secrets.VITE_PAYPAL_BACKEND_URL }}
       
     - name: Build
       env:
         VITE_STAGE: prod
         VITE_PAYPAL_LIVE_CLIENT_ID: ${{ secrets.VITE_PAYPAL_LIVE_CLIENT_ID }}
         VITE_PAYPAL_SANDBOX_CLIENT_ID: ${{ secrets.VITE_PAYPAL_SANDBOX_CLIENT_ID }}
-        VITE_PAYPAL_BACKEND_URL: ${{ secrets.VITE_PAYPAL_BACKEND_URL }}
         VITE_STRIPE_PUBLISHABLE_KEY: ${{ secrets.VITE_STRIPE_PUBLISHABLE_KEY }}
-        VITE_STRIPE_BACKEND_URL: ${{ secrets.VITE_STRIPE_BACKEND_URL }}
         VITE_FORM_SUBMIT_URL: ${{ secrets.VITE_FORM_SUBMIT_URL || vars.VITE_FORM_SUBMIT_URL }}
         VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
         VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
@@ -145,38 +124,6 @@ jobs:
         VITE_SEPA_ACCOUNT_HOLDER: ${{ secrets.VITE_SEPA_ACCOUNT_HOLDER }}
         VITE_SEPA_BANK_NAME: ${{ secrets.VITE_SEPA_BANK_NAME }}
       run: npm run build
-      
-    - name: Sync Stripe Secrets to Apps Script
-      continue-on-error: true
-      run: |
-        echo "Syncing Stripe secrets to Apps Script..."
-        curl -X POST "${{ secrets.VITE_STRIPE_BACKEND_URL }}" \
-          -H "Content-Type: application/json" \
-          -d "{
-            \"action\": \"setup\",
-            \"setup_token\": \"${{ secrets.VITE_STRIPE_SETUP_TOKEN }}\",
-            \"secrets\": {
-              \"STRIPE_TEST_SECRET_KEY\": \"${{ secrets.VITE_STRIPE_TEST_SECRET_KEY }}\",
-              \"STRIPE_LIVE_SECRET_KEY\": \"${{ secrets.VITE_STRIPE_LIVE_SECRET_KEY }}\"
-            }
-          }" | jq '.'
-      
-    - name: Sync PayPal Secrets to Apps Script
-      continue-on-error: true
-      run: |
-        echo "Syncing PayPal secrets to Apps Script..."
-        curl -X POST "${{ secrets.VITE_PAYPAL_BACKEND_URL }}" \
-          -H "Content-Type: application/json" \
-          -d "{
-            \"action\": \"setup\",
-            \"setup_token\": \"${{ secrets.VITE_PAYPAL_SETUP_TOKEN }}\",
-            \"secrets\": {
-              \"VITE_PAYPAL_SANDBOX_CLIENT_ID\": \"${{ secrets.VITE_PAYPAL_SANDBOX_CLIENT_ID }}\",
-              \"VITE_PAYPAL_SANDBOX_CLIENT_SECRET\": \"${{ secrets.VITE_PAYPAL_SANDBOX_CLIENT_SECRET }}\",
-              \"VITE_PAYPAL_LIVE_CLIENT_ID\": \"${{ secrets.VITE_PAYPAL_LIVE_CLIENT_ID }}\",
-              \"VITE_PAYPAL_LIVE_CLIENT_SECRET\": \"${{ secrets.VITE_PAYPAL_LIVE_CLIENT_SECRET }}\"
-            }
-          }" | jq '.'
       
     - name: Setup Pages
       uses: actions/configure-pages@v4
