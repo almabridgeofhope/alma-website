@@ -163,6 +163,9 @@ export const translations = {
     "footer.legal.impressum": "Impressum",
     "footer.legal.privacy": "Privacy Policy",
     "footer.copyright": "© 2025 Alma Bridge of Hope e.V. All rights reserved.",
+    "bank.receiptHint.question": "Would you like a donation receipt? Then donate",
+    "bank.receiptHint.form": "using our form",
+    "bank.receiptHint.or": "or send your email address to",
     
     // Projects Page
     "projects.hero.title": "Our Projects",
@@ -1283,6 +1286,9 @@ export const translations = {
     "footer.legal.impressum": "Impressum",
     "footer.legal.privacy": "Datenschutz",
     "footer.copyright": "© 2025 Alma Bridge of Hope e.V. Alle Rechte vorbehalten.",
+    "bank.receiptHint.question": "Du möchtest eine Spendenbescheinigung? Dann spende",
+    "bank.receiptHint.form": "über unser Formular",
+    "bank.receiptHint.or": "oder schick uns deine E-Mail-Adresse an",
     
     // Projects Page
     "projects.hero.title": "Unsere Projekte",

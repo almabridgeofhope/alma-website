@@ -1,4 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import BescheinigungHinweis from "@/components/BescheinigungHinweis";
 import logo from "@/assets/alma-logo.svg";
 import { useLanguage } from "@/contexts/LanguageContext";
 import NewsletterForm from "@/components/NewsletterForm";
@@ -111,6 +112,7 @@ const Footer = () => {
               <p className="font-mono">IBAN: BE37 9030 0023 0728</p>
               <p className="font-mono">BIC: TRWIBEB1XXX</p>
             </div>
+            <BescheinigungHinweis />
           </div>
         </div>
 
