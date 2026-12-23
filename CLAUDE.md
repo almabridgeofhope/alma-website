@@ -62,7 +62,7 @@ raus.
 
 | Werkzeug | Schreibt in | Trockenlauf |
 |---|---|---|
-| `/admin` (`src/admin/*Queries.ts`) | Prod-DB: `transactions`, `payment_log`, `plan_*`, `plan_ausgaben`, `allowance_positionen` | fehlt, es gibt keine Dev-DB |
+| `/admin` (`src/admin/*Queries.ts`) | Prod-DB: `transactions`, `payment_log`, `plan_*`, `plan_ausgaben`, `allowance_positionen`, `contacts`, `membership_leads`, `wise_sender_aliases` | fehlt, es gibt keine Dev-DB |
 | `/admin` (`src/lib/googleDrive.ts`) | Dateinamen in Google Drive | fehlt |
 | Formulare der Seite (Spende, Mitgliedschaft, Newsletter, Kontakt) | `form-submit`, Stripe, PayPal, EmailJS | fehlt, auch lokal echt |
 | `deploy.yml` (jeder Push auf `main`) | GitHub Pages | – |

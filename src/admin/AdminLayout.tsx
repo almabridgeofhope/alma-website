@@ -9,6 +9,7 @@ import logo from "@/assets/alma-logo.svg";
 const NAV_ITEMS = [
   { to: "/admin/transfers", label: "Transfers" },
   { to: "/admin/positionen", label: "Items" },
+  { to: "/admin/buchungen", label: "Bookings" },
   { to: "/admin/finanzen", label: "Finance" },
 ];
 
