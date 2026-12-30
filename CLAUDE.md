@@ -17,9 +17,7 @@
 - **`/admin` schreibt direkt in die Produktions-DB** (supabase-js, `src/admin/*Queries.ts`). Lokal
   gegen Prod klicken heißt in Produktion schreiben.
 - **Zahlungen laufen über die Edge Functions** `stripe-checkout` und `paypal-subscription`
-  (alma-data-platform). Die Anfrage ist JSON als `text/plain`. Die Dateien
-  `apps-script-*-backend.js` ruft die Seite nicht mehr auf; sie bleiben bis zum Abschalten der
-  Apps Scripts als Rückweg liegen.
+  (alma-data-platform). Die Anfrage ist JSON als `text/plain`.
 - `mailings/` enthält HTML-Vorlagen für Rundmails. Kein Code verschickt sie.
 
 ## Regeln für Code
@@ -71,7 +69,7 @@ raus.
 ## Tests
 
 - Testdatensätze nur mit Freigabe, mit Präfix `TEST-` bzw. den Testadressen aus alma-data-platform.
-- Ein Prod-Test schickt keinen der Schreibwege oben ab. Keine Tests für die Apps-Script-Dateien.
+- Ein Prod-Test schickt keinen der Schreibwege oben ab.
 
 <!-- BEGIN gemeinsame Regeln – aus Notion „Agent-Spec: Tech“, nicht von Hand ändern -->
 ## Gemeinsame Regeln

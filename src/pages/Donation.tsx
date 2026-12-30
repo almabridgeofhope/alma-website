@@ -66,8 +66,8 @@ if (typeof window !== 'undefined') {
   console.log("   → If both exist, .env.local takes precedence");
   console.log("");
   console.log("⚠️ IMPORTANT: If Client ID doesn't match backend:");
-  console.log("   1. For local: Ensure VITE_PAYPAL_SANDBOX_CLIENT_ID matches PAYPAL_SANDBOX_CLIENT_ID in Google Apps Script");
-  console.log("   2. For production: Ensure VITE_PAYPAL_LIVE_CLIENT_ID matches PAYPAL_LIVE_CLIENT_ID in Google Apps Script");
+  console.log("   1. For local: Ensure VITE_PAYPAL_SANDBOX_CLIENT_ID matches PAYPAL_CLIENT_ID_TEST in the Supabase function secrets");
+  console.log("   2. For production: Ensure VITE_PAYPAL_LIVE_CLIENT_ID matches PAYPAL_CLIENT_ID in the Supabase function secrets");
   console.log("   3. RESTART the dev server (npm run dev) after changing .env files");
   console.log("   4. Vite only loads environment variables at startup, not during hot reload");
   if (VITE_STAGE !== 'prod' && clientIdPreview !== "NOT SET" && !clientIdPreview.startsWith("AfPOv616xW")) {
@@ -1644,7 +1644,7 @@ const Donation = () => {
           "Bitte prüfen Sie:\n" +
           "1. Browser-Konsole für detaillierte Client-ID-Vergleiche\n" +
           "2. VITE_PAYPAL_SANDBOX_CLIENT_ID (für local) oder VITE_PAYPAL_LIVE_CLIENT_ID (für prod) in Ihrer .env-Datei\n" +
-          "3. PAYPAL_SANDBOX_CLIENT_ID oder PAYPAL_LIVE_CLIENT_ID in Google Apps Script\n" +
+          "3. PAYPAL_CLIENT_ID_TEST oder PAYPAL_CLIENT_ID in den Supabase-Function-Secrets\n" +
           "4. Beide müssen von derselben PayPal-App im Developer Portal stammen\n\n" +
           "Dies ist die häufigste Ursache für 404-Fehler bei Abonnements."
         : "❌ PayPal Client ID mismatch!\n\n" +
@@ -1652,7 +1652,7 @@ const Donation = () => {
           "Please check:\n" +
           "1. Browser console for detailed Client ID comparisons\n" +
           "2. VITE_PAYPAL_SANDBOX_CLIENT_ID (for local) or VITE_PAYPAL_LIVE_CLIENT_ID (for prod) in your .env file\n" +
-          "3. PAYPAL_SANDBOX_CLIENT_ID or PAYPAL_LIVE_CLIENT_ID in Google Apps Script\n" +
+          "3. PAYPAL_CLIENT_ID_TEST or PAYPAL_CLIENT_ID in the Supabase function secrets\n" +
           "4. Both must be from the same PayPal app in the Developer Portal\n\n" +
           "This is the most common cause of 404 errors for subscriptions.";
       showError(clientIdMismatchMessage);
@@ -1686,7 +1686,7 @@ const Donation = () => {
           "1. Client-ID stimmt nicht überein (SEHR HÄUFIG):\n" +
           "   → Die Frontend PayPal Client-ID muss mit der Backend PayPal Client-ID übereinstimmen\n" +
           "   → Frontend verwendet: VITE_PAYPAL_CLIENT_ID aus Ihrer .env-Datei\n" +
-          "   → Backend verwendet: VITE_PAYPAL_SANDBOX_CLIENT_ID oder VITE_PAYPAL_LIVE_CLIENT_ID in Google Apps Script\n" +
+          "   → Backend verwendet: PAYPAL_CLIENT_ID_TEST oder PAYPAL_CLIENT_ID in den Supabase-Function-Secrets\n" +
           "   → Beide müssen von derselben PayPal-App im Developer Portal stammen\n" +
           "   → Prüfen Sie die Browser-Konsole für einen Client-ID-Vergleich\n" +
           "   → Prüfen Sie, dass Sie Sandbox-Credentials zum Testen und Live-Credentials für Produktion verwenden\n\n" +
@@ -1711,7 +1711,7 @@ const Donation = () => {
           "1. Client ID mismatch (VERY COMMON):\n" +
           "   → The frontend PayPal Client ID must match the backend PayPal Client ID\n" +
           "   → Frontend uses: VITE_PAYPAL_CLIENT_ID from your .env file\n" +
-          "   → Backend uses: VITE_PAYPAL_SANDBOX_CLIENT_ID or VITE_PAYPAL_LIVE_CLIENT_ID in Google Apps Script\n" +
+          "   → Backend uses: PAYPAL_CLIENT_ID_TEST or PAYPAL_CLIENT_ID in the Supabase function secrets\n" +
           "   → Both must be from the same PayPal app in the Developer Portal\n" +
           "   → Check the browser console for Client ID comparison\n" +
           "   → Check that you're using sandbox credentials for testing and live for production\n\n" +
@@ -1950,7 +1950,7 @@ const Donation = () => {
             console.error("   Backend:", backendPrefix + "...");
             console.error("   This WILL cause subscription creation to fail with 404!");
             console.error("   → Frontend uses:", VITE_STAGE === 'prod' ? 'VITE_PAYPAL_LIVE_CLIENT_ID' : 'VITE_PAYPAL_SANDBOX_CLIENT_ID', "from .env");
-            console.error("   → Backend uses: PAYPAL_SANDBOX_CLIENT_ID or PAYPAL_LIVE_CLIENT_ID in Google Apps Script");
+            console.error("   → Backend uses: PAYPAL_SANDBOX_CLIENT_ID or PAYPAL_CLIENT_ID in the Supabase function secrets");
             console.error("   → Both must be from the SAME PayPal app in Developer Portal");
             console.error("   → Fix: Update", VITE_STAGE === 'prod' ? 'VITE_PAYPAL_LIVE_CLIENT_ID' : 'VITE_PAYPAL_SANDBOX_CLIENT_ID', "to match backend Client ID");
           } else if (frontendPrefix && backendPrefix) {
@@ -1970,7 +1970,7 @@ const Donation = () => {
           // Check if Client ID is set in backend
           if (!backendDiagnostic.diagnostic.has_client_id) {
             console.error("❌ Backend Client ID is NOT SET!");
-            console.error("   → Add VITE_PAYPAL_SANDBOX_CLIENT_ID or VITE_PAYPAL_LIVE_CLIENT_ID to Google Apps Script Properties");
+            console.error("   → Add PAYPAL_CLIENT_ID_TEST or PAYPAL_CLIENT_ID to the Supabase function secrets");
           }
         } else {
           console.warn("⚠️ Could not verify backend Client ID:", backendDiagnostic.error);

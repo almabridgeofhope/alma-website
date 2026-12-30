@@ -17,7 +17,7 @@ For **monthly recurring donations** to work, you need to ensure:
 3. **No Additional Setup Required**: The backend automatically creates subscription plans dynamically for each donation amount
 4. **Testing**: Test monthly subscriptions in the PayPal Sandbox first before going live
 
-**Note**: The subscription plans are created automatically via the Google Apps Script backend when a user selects monthly donation. No manual plan creation in PayPal is needed.
+**Note**: The subscription plans are created automatically by the `paypal-subscription` Edge Function (alma-data-platform) when a user selects monthly donation. No manual plan creation in PayPal is needed.
 
 #### Troubleshooting: 404 Error When Creating Subscriptions
 
@@ -29,18 +29,18 @@ If you encounter a `RESOURCE_NOT_FOUND` (404) error when trying to create a mont
    - The frontend automatically selects the correct Client ID based on `VITE_STAGE`:
      - `VITE_STAGE=local` (or not set) → uses `VITE_PAYPAL_SANDBOX_CLIENT_ID`
      - `VITE_STAGE=prod` → uses `VITE_PAYPAL_LIVE_CLIENT_ID`
-   - Backend uses: `PAYPAL_SANDBOX_CLIENT_ID` (for testing) or `PAYPAL_LIVE_CLIENT_ID` (for production) in Google Apps Script Properties
+   - Backend uses: `PAYPAL_CLIENT_ID_TEST` (for testing) or `PAYPAL_CLIENT_ID` (for production) in the Supabase function secrets
    - **Both must be from the same PayPal app** in the Developer Portal
    - The system now automatically detects and reports Client ID mismatches in the browser console
    - **How to fix**: 
      - Check the browser console for Client ID comparison logs (look for "🔑 PayPal Client ID" messages)
      - **Important**: Vite loads `.env.local` with **higher priority** than `.env`
      - For local development, make sure:
-       - `VITE_PAYPAL_SANDBOX_CLIENT_ID` in `.env.local` matches `PAYPAL_SANDBOX_CLIENT_ID` in Google Apps Script
+       - `VITE_PAYPAL_SANDBOX_CLIENT_ID` in `.env.local` matches `PAYPAL_CLIENT_ID_TEST` in the Supabase function secrets
        - `VITE_STAGE` is set to `local` (or not set, defaults to `local`) for sandbox testing
        - The dev server was **restarted** after creating/updating `.env.local` (Vite only loads env vars at startup)
      - For production, make sure:
-       - `VITE_PAYPAL_LIVE_CLIENT_ID` matches `PAYPAL_LIVE_CLIENT_ID` in Google Apps Script
+       - `VITE_PAYPAL_LIVE_CLIENT_ID` matches `PAYPAL_CLIENT_ID` in the Supabase function secrets
        - `VITE_STAGE` is set to `prod`
      - Both Client IDs should start with the same characters (first 10 characters should match)
      - Update your `.env.local` file (preferred for local development) or `.env` file, then **restart the dev server**
@@ -82,10 +82,9 @@ If you encounter a `RESOURCE_NOT_FOUND` (404) error when trying to create a mont
      - Detailed error diagnostics
 
 7. **Check Backend Logs**:
-   - The Google Apps Script backend logs plan creation
+   - The Edge Function logs plan creation
    - Verify the plan ID starts with "P-" (e.g., `P-5WE314488W427491BNFEVY3Q`)
    - Check that the plan status is "ACTIVE"
-   - You can also call the diagnostic endpoint: `GET {BACKEND_URL}?action=diagnostic&stage=local`
 
 8. **Common Issues**:
    - **Wrong environment**: Ensure sandbox credentials are used for testing
